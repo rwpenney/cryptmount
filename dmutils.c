@@ -46,6 +46,7 @@
 
 #include "cryptmount.h"
 #include "dmutils.h"
+#include "fsutils.h"
 #include "utils.h"
 
 
@@ -132,6 +133,10 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
     mode = S_IFBLK | S_IRUSR | S_IWUSR;
     dev = makedev(dmi.major, dmi.minor);
     devmap_path(&devpath, ident);
+    if (cm_mkdir_p(devpath, 0755)) {
+        fprintf(stderr, "failed to create parent directories for %s", devpath);
+        return ERR_BADDEVICE;
+    }
     if (stat(devpath, &sbuff) != 0 && mknod(devpath, mode, dev) != 0) {
         fprintf(stderr, "device \"%s\" (%u,%u) creation failed\n",
                 devpath, dmi.major, dmi.minor);

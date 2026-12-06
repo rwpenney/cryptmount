@@ -25,11 +25,14 @@
 #ifndef _FSUTILS_H
 #define _FSUTILS_H
 
+#include <sys/stat.h>
+
 /*! \addtogroup fsys_utils
  *  @{ */
 
 struct tgtdefn;
 
+int cm_mkdir_p(const char *path, mode_t mode);
 int fs_check(const char *dev, const struct tgtdefn *tgt);
 int fs_mount(const char *dev, const struct tgtdefn *tgt);
 int fs_unmount(const struct tgtdefn *tgt);

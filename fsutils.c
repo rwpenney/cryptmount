@@ -68,6 +68,31 @@ int do_addmntent(const tgtdefn_t *tgt);
 int do_rmvmntent(const tgtdefn_t *tgt);
 
 
+int cm_mkdir_p(const char *path, mode_t mode)
+  /*! Recursively create directories, assuming path ends with / or basename */
+{   char *buff, *curs, *sep;
+    struct stat sbuff;
+    int err = 0;
+
+    buff = strndup(path, 1024);
+    curs = buff + 1;
+
+    while (err == 0 && (sep = strchr(curs, '/')) != NULL) {
+        *sep = '\0';
+
+        if (stat(buff, &sbuff) != 0) {
+            err = mkdir(buff, mode);
+        }
+
+        *sep = '/';
+        curs = sep + 1;
+    }
+
+    free((void*)buff);
+    return err;
+}
+
+
 static char **split_fsckopts(const char *fsckoptions, unsigned *argc)
     /*! Split options separated by ';' into vector of strings */
 {   const char SEP = ';';

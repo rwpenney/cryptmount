@@ -1,5 +1,7 @@
 ChangeLog for cryptmount (https://github.com/rwpenney/cryptmount)
 
+06Dec26	- Added mechanism for handling missing /dev/disk/by-id/
+
 06Apr26	- *** cryptmount-6.4 released
 
 22Mar26	- Swapped priority of /lib and /usr/lib as systemd default root path

@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: cryptmount 6.4.1\n"
+"Project-Id-Version: cryptmount 6.4.3\n"
 "Report-Msgid-Bugs-To: cryptmount@rwpenney.uk\n"
-"POT-Creation-Date: 2026-04-07 06:31+0100\n"
+"POT-Creation-Date: 2026-12-06 13:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -346,12 +346,12 @@ msgstr ""
 msgid "No targets specified\n"
 msgstr ""
 
-#: fsutils.c:267
+#: fsutils.c:293
 #, c-format
 msgid "Unsuitable filesystem type \"%s\" for swapping\n"
 msgstr ""
 
-#: fsutils.c:297
+#: fsutils.c:323
 #, c-format
 msgid ""
 "Device \"%s\" appears to contain data (entropy=%.3g,%.3g) - please run "

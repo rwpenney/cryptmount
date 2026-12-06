@@ -1,6 +1,6 @@
 cryptmount (6.4.0-2) unstable; urgency=low
 
-  * Added "mount" as explicit build dependency
+  * Added "mount" as explicit build dependency, which may be absent in buildbot
 
  -- RW Penney <cryptmount@rwpenney.uk>  Sat, 06 Jun 2026 15:00:00 +0000
 
