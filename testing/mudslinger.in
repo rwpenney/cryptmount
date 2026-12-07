@@ -455,7 +455,7 @@ EOF
 
         if [ `df -k | grep -c $(dm_target_path target${idx})` -ne 0 ]; then test_fail "pre-existing" "${cleanup}" ; return; fi
         if ${SU_p} ${USER1} -c "${CM} --config-dir ${TMPDIR} --password "${PASSWD}" --mount target${idx}" 1>&3 2>&3; then true; else test_fail "mount" "${cleanup}" ; return; fi
-        if [ `df -k | grep -c "target${idx}"` -ne 1 ]; then test_fail "unregistered" "${cleanup}" ; return; fi
+        if [ `df -k | grep -c "${TMPDIR}/mnt"` -ne 1 ]; then df -k | grep ${TMPDIR} 1>&3; test_fail "unregistered" "${cleanup}" ; return; fi
         wait_udev
         if ${SU_p} ${USER1} -c "${CM} --config-dir ${TMPDIR} --unmount target${idx}" 2>&3; then true; else test_fail "unmount" "${cleanup}" ; return; fi
         if [ `df -k | grep -c $(dm_target_path target${idx})` -ne 0 ]; then test_fail "remnant" "${cleanup}" ; return; fi
@@ -1365,7 +1365,7 @@ function test_luks_compat() {
     echo -n "hr3r5-drbypz " > ${TMPDIR}/keymat2
     echo -n "${PASSWD}" > ${TMPDIR}/keymat
 
-    for CipherLen in aes,128 twofish-xts-plain64,256 serpent-cbc-essiv:sha256,96
+    for CipherLen in aes,128 twofish-xts-plain64,256 aes-cbc-essiv:sha256,256
     do
         tupelize $CipherLen cipher len
         echo "config: $CipherLen" 1>&3

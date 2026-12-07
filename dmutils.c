@@ -108,6 +108,7 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
     struct stat sbuff;
     mode_t mode;
     dev_t dev;
+    int eflag = ERR_NOERROR;
 
     /* create device-mapper target: */
     if ((dmt = devmap_prepare(DM_DEVICE_CREATE, ident)) == NULL) {
@@ -117,35 +118,51 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
     if (!dm_task_add_target(dmt, blk0, blklen, tgttype, params)) {
         fprintf(stderr, "failed to add device-mapper target \"%s\" { %s }\n",
                 tgttype, params);
-        return ERR_DMSETUP;
+        eflag = ERR_DMSETUP;
+        goto bail_out;
     }
     if (!dm_task_run(dmt)) {
         fprintf(stderr, "device-mapper task failed\n");
-        return ERR_DMSETUP;
+        eflag = ERR_DMSETUP;
+        goto bail_out;
     }
     if (!dm_task_get_info(dmt, &dmi)) {
         fprintf(stderr, "device-mapper info not available\n");
-        return ERR_DMSETUP;
+        eflag = ERR_DMSETUP;
+        goto bail_out;
     }
     dm_task_destroy(dmt);
+
+    /* Delay to allow udev to settle: FIXME - needs more deterministic solution! */
+    millisleep(200);
 
     /* create device node (below /dev?): */
     mode = S_IFBLK | S_IRUSR | S_IWUSR;
     dev = makedev(dmi.major, dmi.minor);
     devmap_path(&devpath, ident);
     if (cm_mkdir_p(devpath, 0755)) {
-        fprintf(stderr, "failed to create parent directories for %s", devpath);
-        return ERR_BADDEVICE;
+        fprintf(stderr, "failed to create parent directories for %s\n", devpath);
+        eflag = ERR_BADDEVICE;
+        goto bail_out;
     }
     if (stat(devpath, &sbuff) != 0 && mknod(devpath, mode, dev) != 0) {
         fprintf(stderr, "device \"%s\" (%u,%u) creation failed\n",
                 devpath, dmi.major, dmi.minor);
-        return ERR_BADDEVICE;
+        eflag = ERR_BADDEVICE;
+        goto bail_out;
+    }
+
+  bail_out:
+
+    if (eflag != ERR_NOERROR) {
+        if (devpath != NULL) unlink(devpath);
+        dmt = devmap_prepare(DM_DEVICE_REMOVE, ident);
+        if (dmt != NULL) dm_task_run(dmt);
     }
 
     if (devpath != NULL) free((void*)devpath);
 
-    return ERR_NOERROR;
+    return eflag;
 }
 
 

@@ -24,6 +24,7 @@
 #include "config.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <math.h>
 #include <mntent.h>
@@ -75,6 +76,7 @@ int cm_mkdir_p(const char *path, mode_t mode)
     int err = 0;
 
     buff = strndup(path, 1024);
+    if (buff == NULL) return -1;
     curs = buff + 1;
 
     while (err == 0 && (sep = strchr(curs, '/')) != NULL) {
@@ -82,6 +84,7 @@ int cm_mkdir_p(const char *path, mode_t mode)
 
         if (stat(buff, &sbuff) != 0) {
             err = mkdir(buff, mode);
+            if (err == EEXIST) err = 0;
         }
 
         *sep = '/';
