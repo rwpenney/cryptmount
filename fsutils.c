@@ -83,8 +83,9 @@ int cm_mkdir_p(const char *path, mode_t mode)
         *sep = '\0';
 
         if (stat(buff, &sbuff) != 0) {
-            err = mkdir(buff, mode);
-            if (err == EEXIST) err = 0;
+            if (mkdir(buff, mode) != 0) {
+                err = (errno == EEXIST) ? 0 : errno;
+            }
         }
 
         *sep = '/';

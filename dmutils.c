@@ -108,14 +108,17 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
     struct stat sbuff;
     mode_t mode;
     dev_t dev;
+    uint32_t dmt_cookie = 0;
     int eflag = ERR_NOERROR;
 
     /* create device-mapper target: */
-    if ((dmt = devmap_prepare(DM_DEVICE_CREATE, ident)) == NULL) {
+    if ((dmt = devmap_prepare(DM_DEVICE_CREATE, ident)) == NULL ||
+        dm_udev_create_cookie(&dmt_cookie) != 1) {
         fprintf(stderr, "failed to initialize device-mapper task\n");
         return ERR_DMSETUP;
     }
-    if (!dm_task_add_target(dmt, blk0, blklen, tgttype, params)) {
+    if (!dm_task_add_target(dmt, blk0, blklen, tgttype, params) ||
+        dm_task_set_cookie(dmt, &dmt_cookie, (uint16_t)0) != 1) {
         fprintf(stderr, "failed to add device-mapper target \"%s\" { %s }\n",
                 tgttype, params);
         eflag = ERR_DMSETUP;
@@ -133,8 +136,7 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
     }
     dm_task_destroy(dmt);
 
-    /* Delay to allow udev to settle: FIXME - needs more deterministic solution! */
-    millisleep(200);
+    dm_udev_wait(dmt_cookie);
 
     /* create device node (below /dev?): */
     mode = S_IFBLK | S_IRUSR | S_IWUSR;
@@ -161,6 +163,7 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
     }
 
     if (devpath != NULL) free((void*)devpath);
+
 
     return eflag;
 }

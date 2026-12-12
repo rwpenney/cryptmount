@@ -3,7 +3,7 @@ dnl (C)Copyright 2005-2026, RW Penney
 
 dnl run 'autoreconf -v -i -s; ./configure; make'
 
-AC_INIT(cryptmount, 6.4.4, cryptmount@rwpenney.uk)
+AC_INIT(cryptmount, 6.4.5, cryptmount@rwpenney.uk)
 AC_PREREQ(2.59)
 
 test "$sysconfdir" = '${prefix}/etc' && sysconfdir=/etc
@@ -64,8 +64,10 @@ AC_CHECK_HEADER([libdevmapper.h],
     [AC_MSG_ERROR([libdevmapper-devel package is needed to build cryptmount])])
 AC_SEARCH_LIBS(dm_task_create, devmapper, [],
     [AC_MSG_ERROR([libdevmapper package is needed to build cryptmount])])
-AC_CHECK_DECLS([dm_task_secure_data],
-    [], [], [#include <libdevmapper.h>])
+AC_CHECK_DECLS([dm_task_get_deps, dm_udev_complete],
+    [],
+    [AC_MSG_ERROR([libdevmapper package is missing essential functions])],
+    [#include <libdevmapper.h>])
 
 
 

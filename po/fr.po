@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cryptmount 4.0-1\n"
 "Report-Msgid-Bugs-To: cryptmount@rwpenney.uk\n"
-"POT-Creation-Date: 2026-12-07 06:06+0000\n"
+"POT-Creation-Date: 2026-12-12 16:04+0000\n"
 "PO-Revision-Date: 2006-04-21 07:51+0100\n"
 "Last-Translator: RW Penney <cryptmount@rwpenney.uk>\n"
 "Language-Team: French <traduc@traduc.org>\n"
@@ -370,12 +370,12 @@ msgstr "Echec de securité pour cible \"%s\"\n"
 msgid "No targets specified\n"
 msgstr "Pas de cible donnée\n"
 
-#: fsutils.c:295
+#: fsutils.c:296
 #, c-format
 msgid "Unsuitable filesystem type \"%s\" for swapping\n"
 msgstr "Mauvaise type de système de fichiers \"%s\" pour la pagination\n"
 
-#: fsutils.c:325
+#: fsutils.c:326
 #, c-format
 msgid ""
 "Device \"%s\" appears to contain data (entropy=%.3g,%.3g) - please run "
