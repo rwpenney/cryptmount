@@ -137,18 +137,6 @@ function test_summary() {
 # Utility routines
 #
 
-function tupelize() {
-    # Assign comma-separated fields to set of scalars
-    # Syntax: tupelize <string> [var0 [var1]...]
-    local tupstring=`echo $1 | sed 's/,/ /g'`
-    shift
-    for field in ${tupstring}; do
-    local var="$1"
-        eval "${var}=\"${field}\""
-    shift
-    done
-}
-
 function wait_udev() {
     # Wait for udev events to settle
     sleep 0.25
@@ -469,7 +457,7 @@ function test_listing() {
     # Test listing of cmtab targets
     if test_start "listing targets"; then true; else return; fi
     cat < /dev/null > ${TMPDIR}/cmtab
-    tlist=""
+    tlist=()
     for tgt in 0 1 2 3 4 5 6 7
     do
         idx=`mkrandshort`
@@ -480,12 +468,11 @@ function test_listing() {
                 cipher=blowfish
                 keyfile=${TMPDIR}/keyfile keyhash=md5 keycipher=aes }
 EOF
-        tlist="${tlist} target${idx},/mnt/point-${idx2}"
+        tlist+=( target${idx},/mnt/point-${idx2} )
     done
     if ${SU_p} ${USER1} -c "${CM} --config-dir ${TMPDIR} --password "${PASSWD}" --list" > ${TMPDIR}/tlist 2>&3; then true; else test_fail listing; return; fi
-    for marker in ${tlist}
-    do
-        tupelize $marker tgt dir
+    for marker in "${tlist[@]}"; do
+        IFS=, read tgt dir <<< "${marker}"
         dirq=`awk "/^${tgt}/{ printf\"%s\",\\$5 }" ${TMPDIR}/tlist`
         if [ "${dirq}" = "" ]; then test_fail "absent"; return; fi
         if [ "${dirq}" != "\"${dir}\"" ]; then test_fail "mismatched: ${dirq} != ${dir}"; return; fi
@@ -499,7 +486,7 @@ function test_defaults() {
     # Test _DEFAULTS_ pseudo-targets
     if test_start "defaults pseudo-targets"; then true; else return; fi
     cat < /dev/null > ${TMPDIR}/cmtab
-    tlist=""
+    tlist=()
     for tgt in 0 1 2 3 4 5 6 7
     do
         idx=`mkrandshort`
@@ -511,16 +498,15 @@ function test_defaults() {
             target${idx} { dev=${TMPDIR}/loopfile dir=/mnt/point-${idx2}
                 mountoptions=sync cipher=blowfish keyfile=${TMPDIR}/keyfile }
 EOF
-        tlist="${tlist} target${idx},/mnt/point-${idx2},fs-${idx3}"
+        tlist+=( target${idx},/mnt/point-${idx2},fs-${idx3} )
     done
     if ${SU_p} ${USER1} -c "${CM} --config-dir ${TMPDIR} --password "${PASSWD}" --list" > ${TMPDIR}/tlist 2>&3; then true; else test_fail listing; return; fi
-    if [ "`echo ${tlist} | wc -w`" -ne "`wc -l < ${TMPDIR}/tlist`" ]; then
+    if [ "${#tlist[@]}" -ne "`wc -l < ${TMPDIR}/tlist`" ]; then
         test_fail "wrong number of targets"; return
     fi
-    for marker in ${tlist}
-    do
-        tupelize $marker tgt dir fs
-        echo $tgt __ $dir __ $fs 1>&3
+    for marker in "${tlist[@]}"; do
+        IFS=, read tgt dir fs <<< "${marker}"
+        echo "Defaults: $tgt __ $dir __ $fs" 1>&3
         dirq=`awk "/^${tgt}/{ printf\"%s\",\\$5 }" ${TMPDIR}/tlist`
         fsq=`awk "/^${tgt}/{ printf\"%s\",\\$7 }" ${TMPDIR}/tlist`
         if [ "${dirq}" != "\"${dir}\"" ]; then test_fail "mismatched mount-point (${dirq} != ${dir})"; return; fi
@@ -729,9 +715,8 @@ EOF
 function test_cipher_algs() {
     # Test usability of different encryption algorithms
     if test_start "cipher algorithm availability"; then true; else return; fi
-    for CipherLen in aes,32 blowfish,48 twofish,32 serpent,12
-    do
-        tupelize $CipherLen cipher len
+    for CipherLen in aes,32 blowfish,48 twofish,32 serpent,12; do
+        IFS=, read cipher len <<< "${CipherLen}"
         echo "cipher=${CipherLen}" 1>&3
 
         idx=`mkrandshort`
@@ -778,9 +763,8 @@ EOF
     if ${CM} --config-dir ${TMPDIR} --release target${idx} 2>&3; then true; else test_fail "release passwd.fs" "${cleanup}"; return; fi
 
     # Check creation & access of new filesystems:
-    for CipherLen in aes,16 twofish,24 serpent,18
-    do
-        tupelize $CipherLen cipher len
+    for CipherLen in aes,16 twofish,24 serpent,18; do
+        IFS=, read cipher len <<< "${CipherLen}"
         echo "cipher=${CipherLen}" 1>&3
 
         idx=`mkrandshort`
@@ -993,9 +977,8 @@ EOF
     wait_udev
     if ${CM} --config-dir ${TMPDIR} --release target${idx} 2>&3; then true; else test_fail release; return; fi
 
-    for cfg in user,${USER1},pass user,root,pass nouser,${USER1},fail nouser,root,pass
-    do
-        tupelize $cfg flgs usr exp
+    for cfg in user,${USER1},pass user,root,pass nouser,${USER1},fail nouser,root,pass; do
+        IFS=, read flgs usr exp <<< "${cfg}"
         ed -s ${TMPDIR}/cmtab <<EOF 2>/dev/null 1>&2
 /flags=/
 c
@@ -1114,7 +1097,7 @@ function test_swap() {
                 swap,rand,nomkswap,fail     swap,zero,mkswap,pass \
                 swap,blank,mkswap,fail      swap,data,mkswap,fail
     do
-        tupelize $cfg fstype format flg exp
+        IFS=, read fstype format flg exp <<< "${cfg}"
 
         idx=`mkrandshort`
         prio=`od -An -N1 -t u1 /dev/urandom | sed 's% *%%g'`
@@ -1244,10 +1227,9 @@ EOF
 function test_voverride() {
     # Test file-format overrides
     if test_start "version overrides"; then true; else return; fi
-    for config in 0,pass 1,pass 2,fail;
-    do
+    for config in 0,pass 1,pass 2,fail; do
         echo "config=${config}" >&3
-        tupelize ${config} fversion exp
+        IFS=, read fversion exp <<< "${config}"
         idx=`mkrandshort`
         cat <<EOF > ${TMPDIR}/cmtab
             target${idx} {
@@ -1365,9 +1347,8 @@ function test_luks_compat() {
     echo -n "hr3r5-drbypz " > ${TMPDIR}/keymat2
     echo -n "${PASSWD}" > ${TMPDIR}/keymat
 
-    for CipherLen in aes,128 twofish-xts-plain64,256 aes-cbc-essiv:sha256,256
-    do
-        tupelize $CipherLen cipher len
+    for CipherLen in aes,128 twofish-xts-plain64,256 aes-cbc-essiv:sha256,256; do
+        IFS=, read cipher len <<< "${CipherLen}"
         echo "config: $CipherLen" 1>&3
 
         # Setup partition with cryptsetup-luks:
@@ -1414,9 +1395,8 @@ function test_luks_tapmoc() {
     if ${CM} --key-managers 2>/dev/null | grep -q luks; then true; else test_fail "No LUKS support"; return; fi
 
     echo -n "${PASSWD}" > ${TMPDIR}/keymat
-    for CipherMode in aes,ecb blowfish,cbc-plain twofish,cbc-essiv:md5
-    do
-        tupelize $CipherMode cipher mode
+    for CipherMode in aes,ecb blowfish,cbc-plain twofish,cbc-essiv:md5; do
+        IFS=, read cipher mode <<< "${CipherMode}"
         echo "config: $CipherMode" 1>&3
 
         # Setup partition with cryptmount:
