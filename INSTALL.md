@@ -54,14 +54,13 @@ such as PowerTools or CRB to access these.)
 The following packages are essential:
 
   * kernel-headers (matching the running linux-image)
-  * libdevmapper (version 1.02 or later)
+  * libdevmapper (version 1.02.75 or later)
 
 The following packages are also strongly recommended, and allow a wider
 range of much stronger cryptographic tools:
 
   * libcryptsetup (version 1.6 or later; this is essential for LUKS support)
   * libgcrypt (version 1.8 or later)
-  * libudev (version 232 or later)
   * pkgconf or pkg-config
 
 You will also need to ensure that your system has support for the

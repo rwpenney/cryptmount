@@ -34,9 +34,6 @@
 #endif
 #include <sys/types.h>
 #include <time.h>
-#if HAVE_LIBUDEV
-#  include <libudev.h>
-#endif
 
 #if defined(HAVE_LIBDEVMAP)
 #  include <libdevmapper.h>
@@ -48,23 +45,6 @@
 #include "dmutils.h"
 #include "fsutils.h"
 #include "utils.h"
-
-
-#if !HAVE_LIBUDEV
-
-struct udev_queue_loc {
-    const char *path;
-    int is_file;
-} udev_queue_locations[] = {
-    { "/run/udev/queue.bin",    1 },    /* Debian-7.0 has queue beneath /run */
-    { "/dev/.udev/queue.bin",   1 },    /* Recent udev has file in /dev/.udev */
-    { "/dev/.udev/queue",       0 }     /* Older udev has directory of events */
-};
-
-int udev_queue_size(const char *path);
-int udev_active_dir(const char *path, time_t starttime, double timeout);
-
-#endif  // !HAVE_LIBUDEV
 
 
 struct dm_task *devmap_prepare(int type, const char *ident)

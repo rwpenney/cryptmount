@@ -23,9 +23,9 @@
    you don't. */
 #undef HAVE_DECL_DM_TASK_GET_DEPS
 
-/* Define to 1 if you have the declaration of 'dm_udev_complete', and to 0 if
-   you don't. */
-#undef HAVE_DECL_DM_UDEV_COMPLETE
+/* Define to 1 if you have the declaration of 'dm_udev_wait', and to 0 if you
+   don't. */
+#undef HAVE_DECL_DM_UDEV_WAIT
 
 /* Define to 1 if you have the <errno.h> header file. */
 #undef HAVE_ERRNO_H

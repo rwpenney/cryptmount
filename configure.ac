@@ -64,7 +64,7 @@ AC_CHECK_HEADER([libdevmapper.h],
     [AC_MSG_ERROR([libdevmapper-devel package is needed to build cryptmount])])
 AC_SEARCH_LIBS(dm_task_create, devmapper, [],
     [AC_MSG_ERROR([libdevmapper package is needed to build cryptmount])])
-AC_CHECK_DECLS([dm_task_get_deps, dm_udev_complete],
+AC_CHECK_DECLS([dm_task_get_deps, dm_udev_wait],
     [],
     [AC_MSG_ERROR([libdevmapper package is missing essential functions])],
     [#include <libdevmapper.h>])
