@@ -159,17 +159,20 @@ function mkrandshort() {
 function mkbingrep() {
     # Create simple binary-grep for block-offset test
     cat <<EOF > "${1}.c"
+#include <fcntl.h>
 #include <unistd.h>
 #include <stdio.h>
 #define BLKLEN 32
 
 int main(int argc, char*argv[])
-{   int i, notzeros, state=0;
+{   int i, fd, notzeros, state=0;
     long fpos=0;
     char buff[BLKLEN];
 
-    while (read(STDIN_FILENO,(void*)buff,(size_t)BLKLEN) == (ssize_t)BLKLEN && state < 2) {
-        for (notzeros=0,i=0; !notzeros && i<BLKLEN; ++i) {
+    fd = open(argv[1], O_RDONLY, (mode_t)0);
+    lseek(fd, (off_t)0, SEEK_SET);
+    while (read(fd, (void*)buff, (size_t)BLKLEN) == (ssize_t)BLKLEN && state < 2) {
+        for (notzeros=0, i=0; !notzeros && i<BLKLEN; ++i) {
             notzeros |= buff[i];
         }
         if (state == 0 && notzeros) {         /* found start of non-zero data */
@@ -181,6 +184,7 @@ int main(int argc, char*argv[])
         }
         fpos += BLKLEN;
     }
+    close(fd);
     return 0;
 }
 EOF
@@ -195,17 +199,15 @@ EOF
 function cleanup_devmap() {
     # Remove zombie device-mapper targets
     if [ ! -f ${TMPDIR}/dm-list0 ]; then false; return; fi
-    dmsetup ls | grep '^target' > ${TMPDIR}/dm-list1
 
-    for tgt in `awk '{printf"%s\n",$1}' ${TMPDIR}/dm-list1`
-    do
+    for stat in $(dmsetup ls | grep '^target'); do
+        read tgt rem <<< "${stat}"
         if grep -q "${tgt}" ${TMPDIR}/dm-list0; then true; else
             echo "removing ${tgt}"
             umount "$(dm_target_path ${tgt})" 2>&3 || true
             dmsetup remove ${tgt} 2>&3
         fi
     done
-    rm "${TMPDIR}/dm-list1"
 }
 
 
@@ -260,7 +262,7 @@ EOF
             if ${SU_p} ${USER1} -c "${CM} --config-dir ${TMPDIR} --newpassword "${PASSWD}" --generate-key 16 target${idx}" 2>&3; then test_fail "privilege violation"; return; fi
             if ${CM} --config-dir ${TMPDIR} --newpassword "${PASSWD}" --generate-key ${len} target${idx} 2>&3; then true; else test_fail make-key; return; fi
             if [ ! -f ${TMPDIR}/keyfile ]; then test_fail missing-key; return; fi
-            fllen=`wc -c ${TMPDIR}/keyfile | awk '{printf"%d", $1}'`
+            read fllen rem <<< $(wc -c ${TMPDIR}/keyfile)
             if [ "${fllen}" -lt "${len}" ]; then test_fail "keyfile size"; return; fi
             if ${CM} --config-dir ${TMPDIR} --newpassword "${PASSWD}" --generate-key 16 target${idx} 2>&3; then test_fail key-overwrite; return; fi
         done
@@ -674,18 +676,18 @@ function test_frenzy() {
     for cnt in $(seq 0 7); do
         if [ ! -d ${TMPDIR}/mnt${cnt} ]; then mkdir ${TMPDIR}/mnt${cnt}; fi
         idx=`mkrandshort`
-        while ( echo ${tgtlist} | grep -q target${idx} ); do
+        while ( echo ${tgtlist} | grep -q target_${idx} ); do
             idx=`mkrandshort`
         done
-        tgtlist="$tgtlist target${idx}"
+        tgtlist="${tgtlist} target_${idx}"
         cat <<EOF >> ${TMPDIR}/cmtab
-        target${idx} {
+        target_${idx} {
             dev=${LOOPDEV} startsector=${pos} numsectors=${fsz}
             dir=${TMPDIR}/mnt${cnt} flags=user,nofsck
             fstype=ext2 mountoptions=defaults cipher=blowfish
             keyformat=builtin keyfile=${TMPDIR}/keyfile }
 EOF
-        test -f ${TMPDIR}/keyfile || ${CM} --config-dir ${TMPDIR} --newpassword "${PASSWD}" --generate-key 16 target${idx} 2>&3
+        test -f ${TMPDIR}/keyfile || ${CM} --config-dir ${TMPDIR} --newpassword "${PASSWD}" --generate-key 16 target_${idx} 2>&3
         pos=`expr ${pos} + ${fsz}`
     done
     cleanup="${CM} --config-dir ${TMPDIR} --release --all"
@@ -698,14 +700,15 @@ EOF
     for tgt in ${tgtlist}; do
         if ${CM} --config-dir ${TMPDIR} --release ${tgt} 2>&3; then true; else test_fail release; fi
     done
-    srtlist=`echo ${tgtlist} | awk '{for (i=1; i<=NF; ++i) printf"%s\n",\$i}' | sort`
+    srtlist=$(printf "%s\n" ${tgtlist} | sort)
     for tgt in ${srtlist}; do
         ${SU_p} ${USER1} -c "${CM} --config-dir ${TMPDIR} --password "${PASSWD}" --mount ${tgt}" 2>&3 &
     done
     wait
     cat ${TMPDIR}/cryptmount.status 1>&3
     cleanup="${CM} --config-dir ${TMPDIR} --unmount --all"
-    if [ "`wc -l ${TMPDIR}/cryptmount.status | awk '{printf"%d",$1}'`" -ne 10 ]; then test_fail "cmstatus" "${cleanup}"; return; fi
+    read n_stat rem <<< $(wc -l ${TMPDIR}/cryptmount.status)
+    if [ "${n_stat}" -ne 10 ]; then test_fail "cmstatus" "${cleanup}"; return; fi
     if [ `df -k | grep -c "${TMPDIR}/mnt"` -lt 8 ]; then df 1>&3; test_fail "df" "${cleanup}"; return; fi
     if ${SU_p} ${USER1} -c "${CM} --config-dir ${TMPDIR} --unmount ${tgtlist}" 2>&3; then true; else test_fail unmount; return; fi
     test_pass
@@ -883,10 +886,7 @@ function test_gcryossl() {
     for config in ${configs}
     do
         echo "config=${config}" 1>&3
-        Ocipher=`echo $config | awk 'BEGIN{FS=":"}{printf"%s",$1}'`
-        Ohash=`echo $config | awk 'BEGIN{FS=":"}{printf"%s",$2}'`
-        Gcipher=`echo $config | awk 'BEGIN{FS=":"}{printf"%s",$3}'`
-        Ghash=`echo $config | awk 'BEGIN{FS=":"}{printf"%s",$4}'`
+        IFS=':' read Ocipher Ohash Gcipher Ghash <<< "${config}"
 
         # Generate key-file with openssl program:
         mk_ssl_keyfile 16 ${Ohash} ${Ocipher} > ${TMPDIR}/keyfile
@@ -1045,10 +1045,8 @@ function test_offsets() {
     # check if startsector/numsectors parameters operate correctly
     if test_start "block offsets"; then true; else return; fi
     rm -f ${TMPDIR}/keyfile
-    for offset in 0 16 256
-    do
-        for length in 128 512 2048
-        do
+    for offset in 0 16 256; do
+        for length in 128 512 2048; do
             idx=`mkrandshort`
             cat <<EOF > ${TMPDIR}/cmtab
                 target${idx} {
@@ -1072,9 +1070,9 @@ EOF
                 ${CM} --config-dir ${TMPDIR} --release target${idx} 2>&3
                 wait_udev
                 sync
-                locs=`${TMPDIR}/bingrep < ${LOOPDEV}`
-                first=`echo $locs | awk '{printf"%d",($1 / 512)}'`
-                extent=`echo $locs | awk '{printf"%d", ($2 - $1) / 512}'`
+                read loc0 loc1 <<< $(${TMPDIR}/bingrep ${LOOPDEV})
+                first=$(( $loc0 / 512 ))
+                extent=$(( ( $loc1 - $loc0 ) / 512 ))
                 echo "offset=${offset}  length=${length}  vs  first=${first}  extent=${extent}" 1>&3
                 if [ "${first}" -ne "${offset}" -o "${extent}" -ne "${length}" ]; then
                     test_fail "offset/length mismatch (${first}/${extent} != ${offset}/${length})" "${cleanup}"
