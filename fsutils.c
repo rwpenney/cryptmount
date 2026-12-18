@@ -407,9 +407,9 @@ int do_rmvmntent(const tgtdefn_t *tgt)
     /*! Remove entry from /etc/mtab after unmounting filing system */
 {   char *mntdev=NULL;
     struct mntent *mntinfo;
-    FILE *fp_in=NULL,*fp_out=NULL;
+    FILE *fp_in=NULL, *fp_out=NULL;
     struct stat sbuff;
-    int i,eflag=ERR_NOERROR,found=0;
+    int i, eflag=ERR_NOERROR;
 
     /* FIXME - add lots more checks on integrity: */
 
@@ -432,10 +432,8 @@ int do_rmvmntent(const tgtdefn_t *tgt)
 
     /* Transfer entries from old /etc/mtab to prototype replacement file: */
     while ((mntinfo = getmntent(fp_in)) != NULL) {
-        if (strcmp(mntinfo->mnt_fsname, mntdev) == 0
-          && strcmp(mntinfo->mnt_dir, tgt->dir) == 0) {
-            ++found;
-        } else {
+        if (strcmp(mntinfo->mnt_fsname, mntdev) != 0
+          || strcmp(mntinfo->mnt_dir, tgt->dir) != 0) {
             addmntent(fp_out, mntinfo);
         }
     }
