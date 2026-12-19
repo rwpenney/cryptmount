@@ -644,7 +644,6 @@ static int do_unmount(const bound_tgtdefn_t *boundtgt)
         eflag = ERR_BADDEVICE;
     }
 
-
   bail_out:
 
     if (mntdev != NULL) free((void*)mntdev);

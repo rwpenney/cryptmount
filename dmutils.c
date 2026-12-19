@@ -114,9 +114,9 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
         eflag = ERR_DMSETUP;
         goto bail_out;
     }
-    dm_task_destroy(dmt);
 
     dm_udev_wait(dmt_cookie);
+    dm_task_destroy(dmt);
 
     /* create device node (below /dev?): */
     mode = S_IFBLK | S_IRUSR | S_IWUSR;
@@ -190,6 +190,7 @@ int devmap_remove(const char *ident)
     struct dm_info dmi;
     struct stat sbuff;
     char *devpath = NULL;
+    uint32_t dmt_cookie = 0;
     int eflag = ERR_NOERROR;
 
     /* Check device-mapper target is configured & get info: */
@@ -216,7 +217,8 @@ int devmap_remove(const char *ident)
     }
 
     /* Remove device-mapper target: */
-    if ((dmt = devmap_prepare(DM_DEVICE_REMOVE, ident)) == NULL) {
+    if ((dmt = devmap_prepare(DM_DEVICE_REMOVE, ident)) == NULL ||
+        dm_udev_create_cookie(&dmt_cookie) != 1) {
         fprintf(stderr, "failed to initialize device-mapper task\n");
         eflag = ERR_DMSETUP;
         goto bail_out;
@@ -226,6 +228,8 @@ int devmap_remove(const char *ident)
         eflag = ERR_DMSETUP;
         goto bail_out;
     }
+
+    dm_udev_wait(dmt_cookie);
 
   bail_out:
 
