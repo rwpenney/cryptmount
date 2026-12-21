@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cryptmount 4.0-1\n"
 "Report-Msgid-Bugs-To: cryptmount@rwpenney.uk\n"
-"POT-Creation-Date: 2026-12-19 05:54+0000\n"
+"POT-Creation-Date: 2026-12-21 06:10+0000\n"
 "PO-Revision-Date: 2006-04-21 07:51+0100\n"
 "Last-Translator: RW Penney <cryptmount@rwpenney.uk>\n"
 "Language-Team: French <traduc@traduc.org>\n"
@@ -216,7 +216,7 @@ msgstr "Mauvais debut/taille pour device-mapper"
 msgid "Device-mapper target-creation failed for \"%s\"\n"
 msgstr "Création de la cible device-mapper pour \"%s\" a echouée\n"
 
-#: cryptmount.c:495 cryptmount.c:732
+#: cryptmount.c:495 cryptmount.c:731
 #, c-format
 msgid "Target \"%s\" does not appear to be configured\n"
 msgstr "La cible \"%s\" n'a pas été configurée\n"
@@ -254,118 +254,118 @@ msgstr "Seulement utilisateur \"%s\" peut démonter \"%s\"\n"
 msgid "Only user-%lu can unmount \"%s\"\n"
 msgstr "Seulement utilisateur-%lu peut démonter \"%s\"\n"
 
-#: cryptmount.c:673
+#: cryptmount.c:672
 #, c-format
 msgid "Target \"%s\" is already configured\n"
 msgstr "La cible \"%s\" est déjà configurée\n"
 
-#: cryptmount.c:697 cryptmount.c:752
+#: cryptmount.c:696 cryptmount.c:751
 #, c-format
 msgid "Crypto-swap is not supported by this installation of cryptmount\n"
 msgstr ""
 "Pagination chiffrée n'est pas possible avec cet installation de cryptmount\n"
 
-#: cryptmount.c:784
+#: cryptmount.c:783
 #, c-format
 msgid "Key-file for \"%s\" isn't password-protected\n"
 msgstr "Le fichier-clef pour \"%s\" n'est pas protèger par mot de passe\n"
 
-#: cryptmount.c:810 cryptmount.c:931
+#: cryptmount.c:809 cryptmount.c:930
 #, c-format
 msgid "Cannot open \"%s\" for writing\n"
 msgstr "Ne pas pouvoir ecrire à \"%s\"\n"
 
-#: cryptmount.c:825
+#: cryptmount.c:824
 #, c-format
 msgid "Retiring old key (%s -> %s) failed\n"
 msgstr "Retraitment de vielle fichier-clef (%s -> %s) a echouée\n"
 
-#: cryptmount.c:833
+#: cryptmount.c:832
 #, c-format
 msgid "Installing new key (%s -> %s) failed\n"
 msgstr "Installation de nouvelle fichier-clef (%s -> %s) a echouée\n"
 
-#: cryptmount.c:840
+#: cryptmount.c:839
 #, c-format
 msgid "Backup of previous key is in \"%s\"\n"
 msgstr "Une sauvegarde de l'ancienne clef est dans \"%s\"\n"
 
-#: cryptmount.c:880 cryptmount.c:1556
+#: cryptmount.c:879 cryptmount.c:1555
 #, c-format
 msgid "Target name \"%s\" is not recognized\n"
 msgstr "Nom de cible \"%s\" n'est pas reconnu\n"
 
-#: cryptmount.c:886
+#: cryptmount.c:885
 #, c-format
 msgid "Bad key-length parameter"
 msgstr "Mauvaise paramètre pour la taille de la clef"
 
-#: cryptmount.c:898
+#: cryptmount.c:897
 #, c-format
 msgid "Key-file \"%s\" already exists for target \"%s\"\n"
 msgstr "Le fichier-clef \"%s\" existe déjà pour la cible \"%s\"\n"
 
-#: cryptmount.c:908
+#: cryptmount.c:907
 #, c-format
 msgid "Generating random key; please be patient...\n"
 msgstr "Veuillez attendre pendant la création d'une clef aléatoire...\n"
 
-#: cryptmount.c:912
+#: cryptmount.c:911
 #, c-format
 msgid "Failed to generate new key\n"
 msgstr "Génération de nouvelle clef a echouée\n"
 
-#: cryptmount.c:945
+#: cryptmount.c:944
 #, c-format
 msgid "Installation of new keyfile \"%s\" failed"
 msgstr "Installation de novelle fichier-clef \"%s\" a echouée"
 
-#: cryptmount.c:1080
+#: cryptmount.c:1079
 #, c-format
 msgid "Only root can use option \"%s\"\n"
 msgstr "Seulement le super-utilisateur peut utiliser \"%s\"\n"
 
-#: cryptmount.c:1093
+#: cryptmount.c:1092
 #, c-format
 msgid "Only root can configure \"%s\"\n"
 msgstr "Seulement le super-utilisateur peut configurer \"%s\"\n"
 
-#: cryptmount.c:1157
+#: cryptmount.c:1156
 #, c-format
 msgid "Cannot find key-manager to match target \"%s\"\n"
 msgstr "Ne peut pas trouver un diriger-clef pour la cible \"%s\"\n"
 
-#: cryptmount.c:1424
+#: cryptmount.c:1423
 #, c-format
 msgid "Multiple operating modes not supported\n"
 msgstr "Plusiers modes de fonctionnement n'est pas possible\n"
 
-#: cryptmount.c:1479
+#: cryptmount.c:1478
 #, c-format
 msgid "Memory-locking failed...\n"
 msgstr "Verrouillage de la memoire a echoué...\n"
 
-#: cryptmount.c:1507
+#: cryptmount.c:1506
 #, c-format
 msgid "Bad file-descriptor (%d)\n"
 msgstr "Maivais descripteur de fichier (%d)\n"
 
-#: cryptmount.c:1517
+#: cryptmount.c:1516
 #, c-format
 msgid "Security failure\n"
 msgstr "Echec de securité\n"
 
-#: cryptmount.c:1536
+#: cryptmount.c:1535
 #, c-format
 msgid "Trailing command-line arguments given with '--all' option\n"
 msgstr "Arguments donnés après option '--all'\n"
 
-#: cryptmount.c:1568
+#: cryptmount.c:1567
 #, c-format
 msgid "Target security failure for \"%s\"\n"
 msgstr "Echec de securité pour cible \"%s\"\n"
 
-#: cryptmount.c:1577
+#: cryptmount.c:1576
 #, c-format
 msgid "No targets specified\n"
 msgstr "Pas de cible donnée\n"

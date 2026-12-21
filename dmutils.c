@@ -47,8 +47,15 @@
 #include "utils.h"
 
 
+/*
+ * NOTE: source-code for libdevmapper is at
+ *    https://gitlab.com/lvmteam/lvm2/-/tree/main/libdm?ref_type=heads
+ * Documentation remains elusive!
+ */
+
+
+/*! @brief Prepare device-mapper task structure */
 struct dm_task *devmap_prepare(int type, const char *ident)
-    /*! Prepare device-mapper task structure */
 {   struct dm_task *dmt = NULL;
 
     dmt = dm_task_create(type);
@@ -60,6 +67,18 @@ struct dm_task *devmap_prepare(int type, const char *ident)
     }
 
     return dmt;
+}
+
+
+/*! @brief Attempt to deallocate udev-synchronization semaphore */
+void devmap_clear_cookie(uint32_t* cookie)
+{
+    if (cookie == NULL || *cookie == 0) return;
+
+    dm_udev_complete(*cookie);
+    dm_udev_wait(*cookie);
+
+    *cookie = 0;
 }
 
 
@@ -79,9 +98,9 @@ int devmap_path(char **buff, const char *ident)
 }
 
 
+/*! @brief create new device-mapper target & associated device node: */
 int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
                   const char *tgttype, const char *params)
-    /* create new device-mapper target & associated device node: */
 {   struct dm_task *dmt=NULL;
     struct dm_info dmi;
     char *devpath=NULL;
@@ -117,6 +136,7 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
 
     dm_udev_wait(dmt_cookie);
     dm_task_destroy(dmt);
+    dmt = NULL;
 
     /* create device node (below /dev?): */
     mode = S_IFBLK | S_IRUSR | S_IWUSR;
@@ -137,6 +157,7 @@ int devmap_create(const char *ident, uint64_t blk0, uint64_t blklen,
   bail_out:
 
     if (eflag != ERR_NOERROR) {
+        devmap_clear_cookie(&dmt_cookie);
         if (devpath != NULL) unlink(devpath);
         dmt = devmap_prepare(DM_DEVICE_REMOVE, ident);
         if (dmt != NULL) dm_task_run(dmt);
@@ -223,6 +244,8 @@ int devmap_remove(const char *ident)
         eflag = ERR_DMSETUP;
         goto bail_out;
     }
+    dm_task_retry_remove(dmt);
+
     if (!dm_task_run(dmt)) {
         fprintf(stderr, "device-mapper task failed\n");
         eflag = ERR_DMSETUP;
@@ -230,8 +253,14 @@ int devmap_remove(const char *ident)
     }
 
     dm_udev_wait(dmt_cookie);
+    dm_task_destroy(dmt);
+    dmt = NULL;
 
   bail_out:
+
+    if (eflag != ERR_NOERROR) {
+        devmap_clear_cookie(&dmt_cookie);
+    }
 
     if (dmt != NULL) dm_task_destroy(dmt);
     if (devpath != NULL) free((void*)devpath);

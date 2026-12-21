@@ -676,10 +676,10 @@ function test_frenzy() {
     for cnt in $(seq 0 7); do
         if [ ! -d ${TMPDIR}/mnt${cnt} ]; then mkdir ${TMPDIR}/mnt${cnt}; fi
         idx=`mkrandshort`
-        while ( echo "${tgtlist[*]}" | grep -q target_${idx} ); do
+        while ( printf "%s\n" "${tgtlist[@]}" | grep -q target_${idx} ); do
             idx=`mkrandshort`
         done
-        tgtlist+=( target_${idx} )
+        tgtlist+=( "target_${idx}" )
         cat <<EOF >> ${TMPDIR}/cmtab
         target_${idx} {
             dev=${LOOPDEV} startsector=${pos} numsectors=${fsz}

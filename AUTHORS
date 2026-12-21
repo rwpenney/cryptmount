@@ -36,5 +36,5 @@ very helpful in testing and improving cryptmount:
     Gilles Sadowski     (guide to using sshfs with cryptmount)
     Erich Schubert      (patches to initscript)
     Kai Wasserbäch      (German localization)
-    Marc-Robin Wendt    (highlighting missing /dev/disk/by-id on Xen)
+    Marc-Robin Wendt    (stress-testing of udev synchronization and Xen usage)
     Eriks Zelenka       (improved portability of RPM spec-file)
